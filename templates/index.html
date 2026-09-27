@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberGuard - Advanced Password Strength Checker & Security Analyzer</title>
+  
+  <!-- Primary Meta Tags for Google Search -->
+  <meta name="title" content="CyberGuard - Advanced Password Strength Checker & Security Analyzer" />
+  <meta name="description" content="CyberGuard is a powerful, real-time cybersecurity tool to test password strength, calculate Shannon entropy, estimate brute-force crack duration, and generate unbreakable passwords." />
+  <meta name="keywords" content="CyberGuard, password strength checker, password security analyzer, entropy calculator, generate secure password, cybersecurity tool" />
+  <meta name="author" content="CyberGuard" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://cyberguard.onrender.com/" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cyberguard.onrender.com/" />
+  <meta property="og:title" content="CyberGuard - Advanced Password Strength Checker" />
+  <meta property="og:description" content="Test your password security in real-time with cryptographic entropy analysis and brute-force crack time estimates." />
+
+  <!-- Twitter Card -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:title" content="CyberGuard - Password Strength Checker" />
+  <meta property="twitter:description" content="Free cybersecurity tool to analyze password entropy and generate strong passwords." />
+
+  <!-- Schema.org Structured Data for Google Rich Snippets -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CyberGuard",
+    "url": "https://cyberguard.onrender.com/",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "All",
+    "description": "CyberGuard evaluates password cryptographic entropy, pattern vulnerabilities, and brute-force cracking resistance.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Cyber Canvas Background */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 10%, #1e1b4b 0%, #0c1022 55%, #030712 100%);
+    }
+
+    /* Ambient Glowing orbs */
+    .glow-orb-1 {
+      position: fixed;
+      top: 15%;
+      left: 20%;
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, transparent 70%);
+      filter: blur(50px);
+      z-index: -1;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .glow-orb-2 {
+      position: fixed;
+      bottom: 20%;
+      right: 15%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+      filter: blur(60px);
+      z-index: -1;
+      animation: floatOrb 15s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.15); }
+    }
+
+    /* Glassmorphism Card with smooth hover lift */
+    .glass-card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+    }
+    .glass-card:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 20px rgba(56, 189, 248, 0.08);
+    }
+
+    .glass-input {
+      background: rgba(10, 15, 30, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.25s ease;
+    }
+    .glass-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Meter Bar Shimmer Animation */
+    .meter-bar {
+      position: relative;
+      overflow: hidden;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .meter-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      animation: barShimmer 2.2s infinite;
+    }
+    @keyframes barShimmer {
+      0% { left: -100%; }
+      50%, 100% { left: 100%; }
+    }
+
+    /* Dynamic Shield Breathing Glow */
+    .shield-pulse {
+      animation: shieldPulse 3s ease-in-out infinite;
+    }
+    @keyframes shieldPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px currentColor); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 18px currentColor); }
+    }
+
+    /* Shake Animation for Weak Passwords & Warnings */
+    .shake-anim {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+    /* Checklist Item Pop Animation */
+    @keyframes popBounce {
+      0% { transform: scale(0.6); opacity: 0.4; }
+      70% { transform: scale(1.25); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popBounce 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Fade In Up Entrance */
+    .fade-in-up {
+      animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Confetti Particle */
+    .confetti-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: flyParticle 0.7s ease-out forwards;
+    }
+    @keyframes flyParticle {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-10 flex flex-col items-center justify-start min-h-screen text-slate-100 overflow-x-hidden font-sans">
+
+  <!-- Interactive Cyber Matrix Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <!-- Header Section with HTTPS Badge and Animated Shield -->
+  <header class="text-center max-w-2xl mx-auto mb-8 fade-in-up" style="animation-delay: 0.1s;">
+    <!-- Badges Row -->
+    <div class="flex items-center justify-center gap-2 mb-3 flex-wrap">
+      <!-- HTTPS Secure Badge -->
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold tracking-wide uppercase shadow-lg shadow-emerald-950/50">
+        <svg class="w-3.5 h-3.5 text-emerald-400 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2H7V7a3 3 0 016 0v2h2V7a5 5 0 00-5-5z" clip-rule="evenodd" />
+        </svg>
+        <span>HTTPS Secure (TLS 1.3)</span>
+      </div>
+
+      <!-- Engine Badge -->
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-500/40 text-cyan-300 text-xs font-semibold tracking-wide uppercase">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+        <span>Python Entropy Engine</span>
+      </div>
+    </div>
+
+    <!-- Animated Interactive Shield Icon -->
+    <div class="flex justify-center mb-3">
+      <div id="shield-wrapper" class="relative text-cyan-400 shield-pulse cursor-pointer transition-colors duration-500" title="Live Security Status Indicator">
+        <svg id="shield-svg" class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <span id="shield-ring" class="absolute inset-0 rounded-full border border-cyan-400/30 scale-125 animate-ping opacity-25 pointer-events-none"></span>
+      </div>
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-2">
+      Password <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400">Security Suite</span>
+    </h1>
+    <p class="text-slate-400 text-sm sm:text-base">
+      Instant cryptographic entropy analysis, pattern vulnerability scanning, and real-time crack resistance.
+    </p>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Primary Analysis Column (7 cols) -->
+    <div class="lg:col-span-7 flex flex-col gap-6 fade-in-up" style="animation-delay: 0.2s;">
+      
+      <!-- Password Input Card -->
+      <div id="input-container-card" class="glass-card rounded-2xl p-6 relative overflow-hidden">
+        
+        <div class="flex items-center justify-between mb-2">
+          <label for="password-input" class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+            <span>Input Password</span>
+            <span class="text-[11px] text-cyan-400 font-mono font-normal">Encrypted in-transit</span>
+          </label>
+          <span id="char-badge" class="text-xs font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/50">0 chars</span>
+        </div>
+        
+        <div class="relative" id="input-wrapper">
+          <input 
+            type="password" 
+            id="password-input" 
+            placeholder="Type or paste a password to inspect..."
+            autocomplete="off"
+            spellcheck="false"
+            class="w-full glass-input rounded-xl px-4 py-3.5 pr-28 text-white placeholder-slate-500 font-mono text-base focus:outline-none transition-all duration-200"
+          />
+          
+          <!-- Actions inside input -->
+          <div class="absolute inset-y-0 right-2 flex items-center gap-1">
+            <!-- Clear Button -->
+            <button 
+              id="clear-btn" 
+              title="Clear text"
+              class="hidden p-2 text-slate-400 hover:text-slate-200 transition-colors rounded-lg hover:bg-slate-700/50"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            <!-- Toggle Visibility -->
+            <button 
+              id="toggle-visibility-btn" 
+              title="Show/Hide Password"
+              class="p-2 text-slate-400 hover:text-slate-200 transition-colors rounded-lg hover:bg-slate-700/50"
+            >
+              <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eye-off-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+              </svg>
+            </button>
+
+            <!-- Copy Button with particle trigger -->
+            <button 
+              id="copy-btn" 
+              title="Copy Password"
+              class="relative p-2 text-slate-400 hover:text-emerald-400 transition-colors rounded-lg hover:bg-slate-700/50"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Strength Meter Header -->
+        <div class="mt-5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Security Rating:</span>
+            <span id="strength-label" class="text-sm font-bold text-slate-400 tracking-wide transition-all duration-300">Empty</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="score-label" class="text-base font-mono font-extrabold text-slate-200">0%</span>
+          </div>
+        </div>
+
+        <!-- Animated Shimmer Progress Bar -->
+        <div class="mt-2 h-3 w-full bg-slate-900/90 rounded-full overflow-hidden p-0.5 border border-slate-700/50 shadow-inner">
+          <div 
+            id="strength-bar" 
+            class="meter-bar h-full rounded-full w-0 bg-slate-500"
+          ></div>
+        </div>
+
+        <!-- Stats Bar: Entropy, Pool Size, Complexity -->
+        <div class="mt-5 grid grid-cols-3 gap-2.5 text-center pt-3 border-t border-slate-700/40">
+          <div class="bg-slate-900/50 rounded-xl p-2.5 border border-slate-700/30 hover:border-cyan-500/40 transition-colors">
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Length</div>
+            <div id="metric-length" class="text-lg font-mono font-extrabold text-cyan-300">0</div>
+          </div>
+          <div class="bg-slate-900/50 rounded-xl p-2.5 border border-slate-700/30 hover:border-emerald-500/40 transition-colors">
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Entropy</div>
+            <div id="metric-entropy" class="text-lg font-mono font-extrabold text-emerald-300">0 bits</div>
+          </div>
+          <div class="bg-slate-900/50 rounded-xl p-2.5 border border-slate-700/30 hover:border-indigo-500/40 transition-colors">
+            <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Pool Size</div>
+            <div id="metric-pool" class="text-lg font-mono font-extrabold text-indigo-300">0</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Estimated Crack Time Card -->
+      <div class="glass-card rounded-2xl p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400 animate-spin" style="animation-duration: 8s;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Estimated Crack Duration
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/50 hover:border-cyan-500/30 transition-all">
+            <span class="text-xs text-slate-400 block font-semibold">Offline Supercomputer / Hashcat</span>
+            <span id="time-offline" class="text-base font-bold text-slate-100 mt-1 block">Instant</span>
+            <span class="text-[10px] text-slate-500 mt-1 block">Simulated ~10 billion attempts / sec</span>
+          </div>
+          <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/50 hover:border-emerald-500/30 transition-all">
+            <span class="text-xs text-slate-400 block font-semibold">Online Throttled Web Login</span>
+            <span id="time-online" class="text-base font-bold text-slate-100 mt-1 block">Instant</span>
+            <span class="text-[10px] text-slate-500 mt-1 block">Simulated rate-limited 100 req / sec</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback: Warnings & Suggestions -->
+      <div id="feedback-card" class="glass-card rounded-2xl p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Vulnerability Scan & Suggestions
+        </h3>
+        
+        <!-- Warnings Container -->
+        <div id="warnings-list" class="space-y-2 mb-3"></div>
+
+        <!-- Suggestions Container -->
+        <div id="suggestions-list" class="space-y-1.5 text-xs sm:text-sm text-slate-300"></div>
+      </div>
+
+    </div>
+
+    <!-- Secondary Column (Checklist & Generator) (5 cols) -->
+    <div class="lg:col-span-5 flex flex-col gap-6 fade-in-up" style="animation-delay: 0.3s;">
+
+      <!-- Requirement Checklist Card -->
+      <div class="glass-card rounded-2xl p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Entropy Rules Checklist
+        </h3>
+
+        <ul class="space-y-2.5 text-sm" id="criteria-list">
+          <li class="flex items-center gap-3 transition-all duration-200" id="rule-length_8">
+            <span class="indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700">
+              <svg class="w-3 h-3 icon-check hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+              <svg class="w-3 h-3 icon-cross" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+            <span class="label text-slate-400 font-medium">At least 8 characters</span>
+          </li>
+          <li class="flex items-center gap-3 transition-all duration-200" id="rule-length_12">
+            <span class="indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700">
+              <svg class="w-3 h-3 icon-check hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+              <svg class="w-3 h-3 icon-cross" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+            <span class="label text-slate-400 font-medium">12+ characters (Recommended)</span>
+          </li>
+          <li class="flex items-center gap-3 transition-all duration-200" id="rule-has_lowercase">
+            <span class="indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700">
+              <svg class="w-3 h-3 icon-check hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+              <svg class="w-3 h-3 icon-cross" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+            <span class="label text-slate-400 font-medium">Lowercase letters (a-z)</span>
+          </li>
+          <li class="flex items-center gap-3 transition-all duration-200" id="rule-has_uppercase">
+            <span class="indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700">
+              <svg class="w-3 h-3 icon-check hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+              <svg class="w-3 h-3 icon-cross" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+            <span class="label text-slate-400 font-medium">Uppercase letters (A-Z)</span>
+          </li>
+          <li class="flex items-center gap-3 transition-all duration-200" id="rule-has_digit">
+            <span class="indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700">
+              <svg class="w-3 h-3 icon-check hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+              <svg class="w-3 h-3 icon-cross" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+            <span class="label text-slate-400 font-medium">Numbers (0-9)</span>
+          </li>
+          <li class="flex items-center gap-3 transition-all duration-200" id="rule-has_symbol">
+            <span class="indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700">
+              <svg class="w-3 h-3 icon-check hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+              <svg class="w-3 h-3 icon-cross" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </span>
+            <span class="label text-slate-400 font-medium">Special symbols (!@#$...)</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Strong Password Generator Card with Scrambler Effect -->
+      <div class="glass-card rounded-2xl p-6">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          Instant Password Generator
+        </h3>
+
+        <!-- Slider for length -->
+        <div class="mb-4">
+          <div class="flex justify-between items-center text-xs text-slate-300 mb-1 font-semibold">
+            <span>Length</span>
+            <span id="gen-length-val" class="text-cyan-400 font-mono text-sm font-bold">16 chars</span>
+          </div>
+          <input 
+            type="range" 
+            id="gen-length" 
+            min="8" 
+            max="32" 
+            value="16" 
+            class="w-full accent-cyan-400 cursor-pointer bg-slate-800 rounded-lg h-2"
+          />
+        </div>
+
+        <!-- Checkbox Options -->
+        <div class="grid grid-cols-2 gap-2 mb-4 text-xs font-medium text-slate-300">
+          <label class="flex items-center gap-2 cursor-pointer bg-slate-900/60 p-2.5 rounded-xl hover:bg-slate-800 border border-slate-700/40 transition-colors">
+            <input type="checkbox" id="gen-upper" checked class="rounded accent-emerald-500" />
+            <span>Uppercase (A-Z)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer bg-slate-900/60 p-2.5 rounded-xl hover:bg-slate-800 border border-slate-700/40 transition-colors">
+            <input type="checkbox" id="gen-lower" checked class="rounded accent-emerald-500" />
+            <span>Lowercase (a-z)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer bg-slate-900/60 p-2.5 rounded-xl hover:bg-slate-800 border border-slate-700/40 transition-colors">
+            <input type="checkbox" id="gen-digits" checked class="rounded accent-emerald-500" />
+            <span>Digits (0-9)</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer bg-slate-900/60 p-2.5 rounded-xl hover:bg-slate-800 border border-slate-700/40 transition-colors">
+            <input type="checkbox" id="gen-symbols" checked class="rounded accent-emerald-500" />
+            <span>Symbols (!@#)</span>
+          </label>
+        </div>
+
+        <!-- Generator Action Button -->
+        <button 
+          id="generate-btn" 
+          class="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 via-teal-400 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold rounded-xl shadow-lg shadow-teal-500/20 transition-all duration-200 transform active:scale-[0.98] flex items-center justify-center gap-2 text-sm"
+        >
+          <svg id="gen-icon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span id="gen-btn-text">Generate Secure Password</span>
+        </button>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-emerald-500 text-slate-950 px-4 py-2.5 rounded-xl shadow-2xl font-bold text-sm flex items-center gap-2 z-50">
+    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+    </svg>
+    <span id="toast-text">Password copied to clipboard!</span>
+  </div>
+
+  <footer class="mt-12 text-center text-xs text-slate-500">
+    Encrypted Session (HTTPS) | Powered by Python 3 & FastAPI Cryptographic Engine
+  </footer>
+
+  <!-- Frontend Logic & Animations Script -->
+  <script>
+    // --- 1. Background Interactive Cyber Particles Animation ---
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+    const PARTICLE_COUNT = 45;
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        radius: Math.random() * 1.8 + 0.8,
+        alpha: Math.random() * 0.5 + 0.2
+      });
+    }
+
+    function renderParticles() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw faint connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 * (1 - dist / 130)})`;
+            ctx.lineWidth = 0.6;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw dots
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(renderParticles);
+    }
+    renderParticles();
+
+    // --- 2. Element Selectors ---
+    const passwordInput = document.getElementById('password-input');
+    const inputCard = document.getElementById('input-container-card');
+    const clearBtn = document.getElementById('clear-btn');
+    const toggleVisibilityBtn = document.getElementById('toggle-visibility-btn');
+    const eyeIcon = document.getElementById('eye-icon');
+    const eyeOffIcon = document.getElementById('eye-off-icon');
+    const copyBtn = document.getElementById('copy-btn');
+    const charBadge = document.getElementById('char-badge');
+
+    const strengthLabel = document.getElementById('strength-label');
+    const scoreLabel = document.getElementById('score-label');
+    const strengthBar = document.getElementById('strength-bar');
+    const shieldWrapper = document.getElementById('shield-wrapper');
+
+    const metricLength = document.getElementById('metric-length');
+    const metricEntropy = document.getElementById('metric-entropy');
+    const metricPool = document.getElementById('metric-pool');
+
+    const timeOffline = document.getElementById('time-offline');
+    const timeOnline = document.getElementById('time-online');
+
+    const warningsList = document.getElementById('warnings-list');
+    const suggestionsList = document.getElementById('suggestions-list');
+
+    const genLengthSlider = document.getElementById('gen-length');
+    const genLengthVal = document.getElementById('gen-length-val');
+    const genUpper = document.getElementById('gen-upper');
+    const genLower = document.getElementById('gen-lower');
+    const genDigits = document.getElementById('gen-digits');
+    const genSymbols = document.getElementById('gen-symbols');
+    const generateBtn = document.getElementById('generate-btn');
+    const genIcon = document.getElementById('gen-icon');
+
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+
+    let debounceTimer;
+    let currentScore = 0;
+
+    // --- 3. Animated Score Counter ---
+    function animateScoreCounter(targetScore) {
+      const duration = 400;
+      const start = currentScore;
+      const startTime = performance.now();
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Easing function (outQuart)
+        const ease = 1 - Math.pow(1 - progress, 4);
+        const val = Math.round(start + (targetScore - start) * ease);
+        scoreLabel.textContent = `${val}%`;
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          currentScore = targetScore;
+          scoreLabel.textContent = `${targetScore}%`;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    // --- 4. Micro-Interactions & Helpers ---
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2500);
+    }
+
+    function createConfettiBurst(x, y) {
+      const colors = ['#10b981', '#38bdf8', '#a855f7', '#facc15'];
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-particle';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.random() * 45 + 20;
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 700);
+      }
+    }
+
+    // Password Visibility Toggle
+    toggleVisibilityBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      eyeIcon.classList.toggle('hidden', isPassword);
+      eyeOffIcon.classList.toggle('hidden', !isPassword);
+    });
+
+    // Clear Input
+    clearBtn.addEventListener('click', () => {
+      passwordInput.value = '';
+      clearBtn.classList.add('hidden');
+      charBadge.textContent = '0 chars';
+      analyzePassword('');
+      passwordInput.focus();
+    });
+
+    // Copy to clipboard with confetti & visual toast
+    copyBtn.addEventListener('click', async (e) => {
+      if (!passwordInput.value) return;
+      const rect = copyBtn.getBoundingClientRect();
+      createConfettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      try {
+        await navigator.clipboard.writeText(passwordInput.value);
+        showToast('Password copied to clipboard!');
+      } catch (err) {
+        passwordInput.select();
+        document.execCommand('copy');
+        showToast('Password copied!');
+      }
+    });
+
+    // Generator Slider
+    genLengthSlider.addEventListener('input', (e) => {
+      genLengthVal.textContent = `${e.target.value} chars`;
+    });
+
+    // Hacker / Matrix Scrambler Text Effect on Generate
+    function scrambleToPassword(finalText, onFinish) {
+      const charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|";
+      let iteration = 0;
+      const originalType = passwordInput.getAttribute('type');
+      
+      const interval = setInterval(() => {
+        passwordInput.value = finalText
+          .split("")
+          .map((letter, index) => {
+            if (index < iteration) {
+              return finalText[index];
+            }
+            return charset[Math.floor(Math.random() * charset.length)];
+          })
+          .join("");
+
+        if (iteration >= finalText.length) {
+          clearInterval(interval);
+          passwordInput.value = finalText;
+          if (onFinish) onFinish();
+        }
+        iteration += 1 / 2;
+      }, 25);
+    }
+
+    // Generate Button Click
+    generateBtn.addEventListener('click', async () => {
+      genIcon.classList.add('rotate-180');
+      setTimeout(() => genIcon.classList.remove('rotate-180'), 500);
+
+      const length = parseInt(genLengthSlider.value, 10);
+      const req = {
+        length: length,
+        upper: genUpper.checked,
+        lower: genLower.checked,
+        digits: genDigits.checked,
+        symbols: genSymbols.checked
+      };
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(req)
+        });
+        const data = await res.json();
+        
+        clearBtn.classList.remove('hidden');
+        charBadge.textContent = `${data.password.length} chars`;
+
+        // Temporarily reveal as plain text to show the scrambler animation
+        const wasPassword = passwordInput.getAttribute('type') === 'password';
+        if (wasPassword) passwordInput.setAttribute('type', 'text');
+
+        scrambleToPassword(data.password, () => {
+          if (wasPassword) passwordInput.setAttribute('type', 'password');
+          renderAnalysis(data.analysis);
+          showToast('Generated cryptographically strong password!');
+        });
+
+      } catch (err) {
+        console.error('Failed to generate password', err);
+      }
+    });
+
+    // Real-Time Evaluation
+    passwordInput.addEventListener('input', (e) => {
+      const pwd = e.target.value;
+      clearBtn.classList.toggle('hidden', pwd.length === 0);
+      charBadge.textContent = `${pwd.length} chars`;
+
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        analyzePassword(pwd);
+      }, 120);
+    });
+
+    async function analyzePassword(pwd) {
+      if (!pwd) {
+        resetUI();
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd })
+        });
+        const data = await res.json();
+        renderAnalysis(data);
+      } catch (err) {
+        console.error('Analysis error:', err);
+      }
+    }
+
+    function renderAnalysis(data) {
+      // Animate score counter smoothly
+      animateScoreCounter(data.score);
+
+      strengthLabel.textContent = data.level;
+      strengthLabel.style.color = data.color;
+
+      // Update Meter Bar with glow
+      strengthBar.style.width = `${data.score}%`;
+      strengthBar.style.backgroundColor = data.color;
+      strengthBar.style.boxShadow = `0 0 16px ${data.color}`;
+
+      // Update Shield aura & color
+      shieldWrapper.style.color = data.color;
+
+      // Shake animation trigger for severe warnings
+      if (data.warnings && data.warnings.length > 0) {
+        inputCard.classList.remove('shake-anim');
+        void inputCard.offsetWidth; // Force reflow
+        inputCard.classList.add('shake-anim');
+      }
+
+      // Metrics
+      metricLength.textContent = data.length;
+      metricEntropy.textContent = `${data.entropy} bits`;
+      metricPool.textContent = data.pool_size;
+
+      // Crack Times
+      timeOffline.textContent = data.crack_time_offline;
+      timeOnline.textContent = data.crack_time_online;
+
+      // Checklist Rules with bounce pop animation
+      for (const [key, passed] of Object.entries(data.checklist)) {
+        const item = document.getElementById(`rule-${key}`);
+        if (!item) continue;
+        const checkIcon = item.querySelector('.icon-check');
+        const crossIcon = item.querySelector('.icon-cross');
+        const indicator = item.querySelector('.indicator');
+        const label = item.querySelector('.label');
+
+        if (passed) {
+          if (checkIcon.classList.contains('hidden')) {
+            indicator.classList.remove('pop-in');
+            void indicator.offsetWidth;
+            indicator.classList.add('pop-in');
+          }
+          checkIcon.classList.remove('hidden');
+          crossIcon.classList.add('hidden');
+          indicator.className = 'indicator w-5 h-5 rounded-full flex items-center justify-center bg-emerald-950 text-emerald-400 border border-emerald-500/40 pop-in';
+          label.className = 'label text-emerald-300 font-medium';
+        } else {
+          checkIcon.classList.add('hidden');
+          crossIcon.classList.remove('hidden');
+          indicator.className = 'indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700';
+          label.className = 'label text-slate-400 font-medium';
+        }
+      }
+
+      // Warnings
+      warningsList.innerHTML = '';
+      if (data.warnings && data.warnings.length > 0) {
+        data.warnings.forEach(w => {
+          const div = document.createElement('div');
+          div.className = 'flex items-center gap-2.5 p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs font-semibold shadow-lg shadow-red-950/30';
+          div.innerHTML = `
+            <svg class="w-4 h-4 text-red-400 flex-shrink-0 animate-bounce" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            <span>${w}</span>
+          `;
+          warningsList.appendChild(div);
+        });
+      }
+
+      // Suggestions
+      suggestionsList.innerHTML = '';
+      if (data.suggestions && data.suggestions.length > 0) {
+        data.suggestions.forEach(s => {
+          const p = document.createElement('div');
+          p.className = 'flex items-start gap-2 py-1 text-slate-300';
+          p.innerHTML = `<span class="text-cyan-400 font-bold">•</span><span>${s}</span>`;
+          suggestionsList.appendChild(p);
+        });
+      }
+    }
+
+    function resetUI() {
+      animateScoreCounter(0);
+      strengthLabel.textContent = 'Empty';
+      strengthLabel.style.color = '#94a3b8';
+      strengthBar.style.width = '0%';
+      strengthBar.style.backgroundColor = '#64748b';
+      strengthBar.style.boxShadow = 'none';
+
+      shieldWrapper.style.color = '#38bdf8';
+
+      metricLength.textContent = '0';
+      metricEntropy.textContent = '0 bits';
+      metricPool.textContent = '0';
+
+      timeOffline.textContent = 'Instant';
+      timeOnline.textContent = 'Instant';
+
+      // Reset checklist
+      document.querySelectorAll('#criteria-list li').forEach(item => {
+        const checkIcon = item.querySelector('.icon-check');
+        const crossIcon = item.querySelector('.icon-cross');
+        const indicator = item.querySelector('.indicator');
+        const label = item.querySelector('.label');
+
+        checkIcon.classList.add('hidden');
+        crossIcon.classList.remove('hidden');
+        indicator.className = 'indicator w-5 h-5 rounded-full flex items-center justify-center bg-slate-800 text-slate-500 border border-slate-700';
+        label.className = 'label text-slate-400 font-medium';
+      });
+
+      warningsList.innerHTML = '';
+      suggestionsList.innerHTML = `
+        <div class="text-slate-400 text-sm">
+          Type a password above or use the generator to assess security.
+        </div>
+      `;
+    }
+
+    // Initialize with empty UI
+    resetUI();
+  </script>
+</body>
+</html>
