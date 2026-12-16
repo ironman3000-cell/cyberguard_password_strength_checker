@@ -2,7 +2,7 @@ import os
 import datetime
 import ipaddress
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, Field
 import uvicorn
@@ -26,6 +26,17 @@ app = FastAPI(
     description="Production-ready Password Security Analyzer and Generator",
     version="2.1.0"
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def ensure_ssl_certificates():
@@ -72,7 +83,7 @@ def ensure_ssl_certificates():
 
 
 class CheckPasswordRequest(BaseModel):
-    password: str = Field(default="", description="Password string to analyze")
+    password: str = Field(default="", max_length=256, description="Password string to analyze")
 
 
 class GeneratePasswordRequest(BaseModel):
