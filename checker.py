@@ -281,16 +281,19 @@ def evaluate_password_strength(password: str) -> Dict[str, Any]:
         level = "Very Weak"
         color = "#ef4444"  # Red
 
-    # Crack time estimation
-    # Pool combinations: R^L
-    # Offline cracking speed: ~ 10 billion guesses/second (10^10)
-    # Online attack speed: ~ 100 guesses/second
+    # Real-world approximate crack time estimation
+    # Effective guesses account for predictable patterns reducing search space
+    # Offline (modern GPU rig, fast hash): ~100 billion guesses/sec (10^11)
+    # Online (rate-limited login): ~10 guesses/sec
     try:
         combinations = pool_size ** length
-        # Approximate average guesses required is combinations / 2
         avg_guesses = combinations / 2
-        offline_rate = 10_000_000_000  # 10 billion/sec (hashcat cluster)
-        online_rate = 100             # 100/sec (rate-limited web login)
+        if patterns:
+            # Predictable sequences/repeats drastically shrink the effective search space
+            avg_guesses = max(1.0, avg_guesses / (10 ** (len(patterns) * 3)))
+
+        offline_rate = 100_000_000_000  # ~100 billion/sec (modern GPU cluster)
+        online_rate = 10                # ~10/sec (rate-limited web login)
 
         if is_common:
             time_offline = 0.0001
@@ -299,11 +302,13 @@ def evaluate_password_strength(password: str) -> Dict[str, Any]:
             time_offline = avg_guesses / offline_rate
             time_online = avg_guesses / online_rate
 
-        crack_time_offline = format_time(time_offline)
-        crack_time_online = format_time(time_online)
+        raw_offline = format_time(time_offline)
+        raw_online = format_time(time_online)
+        crack_time_offline = raw_offline if raw_offline.startswith("Instant") else f"~{raw_offline}"
+        crack_time_online = raw_online if raw_online.startswith("Instant") else f"~{raw_online}"
     except OverflowError:
-        crack_time_offline = "Centuries (> 100 billion years)"
-        crack_time_online = "Infinity"
+        crack_time_offline = "~Centuries (> 100 billion years)"
+        crack_time_online = "~Centuries (> 100 billion years)"
 
     return {
         "score": min(100, max(0, score)),
