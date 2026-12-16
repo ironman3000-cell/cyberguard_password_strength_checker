@@ -1,6 +1,7 @@
 import os
 import datetime
 import ipaddress
+import logging
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
@@ -26,6 +27,18 @@ app = FastAPI(
     description="Production-ready Password Security Analyzer and Generator",
     version="2.1.0"
 )
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+)
+logger = logging.getLogger("cyberguard")
+
+usage_stats = {
+    "passwords_checked": 0,
+    "passwords_generated": 0,
+    "started_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+}
 
 
 @app.middleware("http")
@@ -127,6 +140,15 @@ async def serve_sitemap():
 @app.post("/api/check")
 async def check_password(req: CheckPasswordRequest):
     result = checker.evaluate_password_strength(req.password)
+    if req.password:
+        usage_stats["passwords_checked"] += 1
+        logger.info(
+            "Password checked | length=%d level=%s score=%s | total_checked=%d",
+            len(req.password),
+            result.get("level"),
+            result.get("score"),
+            usage_stats["passwords_checked"],
+        )
     return result
 
 
@@ -140,9 +162,25 @@ async def generate_password(req: GeneratePasswordRequest):
         include_symbols=req.symbols
     )
     analysis = checker.evaluate_password_strength(pwd)
+    usage_stats["passwords_generated"] += 1
+    logger.info(
+        "Password generated | length=%d level=%s score=%s | total_generated=%d",
+        len(pwd),
+        analysis.get("level"),
+        analysis.get("score"),
+        usage_stats["passwords_generated"],
+    )
     return {
         "password": pwd,
         "analysis": analysis
+    }
+
+
+@app.get("/api/stats")
+async def get_stats():
+    return {
+        **usage_stats,
+        "total_events": usage_stats["passwords_checked"] + usage_stats["passwords_generated"],
     }
 
 
